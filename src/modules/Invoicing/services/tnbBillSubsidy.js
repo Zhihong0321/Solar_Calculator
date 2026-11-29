@@ -1,7 +1,7 @@
 /**
  * TNB Bill Subsidy Promo (runs until 31 Dec 2026).
  *
- * RM0.75 per panel per day, 0-60 days (deposit day until installation is
+ * RM0.7 per panel per day, 0-60 days (deposit day until installation is
  * finished, max 60 days). Staff set the days with a slider in Invoice Office
  * and upload the customer's TNB bills (dated after the deposit date).
  *
@@ -14,7 +14,7 @@
  */
 const crypto = require('crypto');
 
-const RATE_PER_PANEL_PER_DAY = 0.75;
+const RATE_PER_PANEL_PER_DAY = 0.7;
 const MAX_DAYS = 60;
 const MAX_AMOUNT = 1000; // subsidy is capped at RM1,000 per invoice
 const PROMO_END_DATE = '2026-12-31';

@@ -1714,7 +1714,7 @@ function generateInvoiceHtmlA4(invoice, template, options = {}) {
     tnbSubsidy: tnbBillSubsidyAmount,
     tnbSubsidyPanels: parseInt(tnbSubsidyInfo.panel_qty, 10) || 0,
     tnbSubsidyDays: parseInt(tnbSubsidyInfo.days, 10) || 0,
-    tnbSubsidyRate: Number(tnbSubsidyInfo.rate) || 0.75,
+    tnbSubsidyRate: Number(tnbSubsidyInfo.rate) || 0.7,
     sst: sstAmount,
     total: totalAmount,
     showPreSiteVisitReminder

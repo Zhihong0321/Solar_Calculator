@@ -2322,7 +2322,7 @@
         function formatDate(d) { return d ? new Date(d).toLocaleDateString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: 'short', day: 'numeric' }) : '-'; }
 
         // ============================================================
-        // TNB Bill Subsidy Promo — RM0.75 / panel / day, 0-60 days
+        // TNB Bill Subsidy Promo — RM0.7 / panel / day, 0-60 days
         // ============================================================
         let _tnbSubsidy = null;
 
@@ -2379,7 +2379,7 @@
 
         function tnbSubsidyAmountFor(days) {
             const d = _tnbSubsidy || {};
-            const raw = Math.round((Number(d.panel_qty) || 0) * days * (Number(d.rate) || 0.75) * 100) / 100;
+            const raw = Math.round((Number(d.panel_qty) || 0) * days * (Number(d.rate) || 0.7) * 100) / 100;
             return Math.min(raw, Number(d.cap_amount) || 1000);
         }
 
@@ -2438,7 +2438,7 @@
             const days = parseInt(document.getElementById('tnbSubsidyDays')?.value, 10) || 0;
             document.getElementById('tnbSubsidyDaysLabel').textContent = `${days} days`;
             const cap = Number(d.cap_amount) || 1000;
-            const capped = (Number(d.panel_qty) || 0) * days * (Number(d.rate) || 0.75) > cap;
+            const capped = (Number(d.panel_qty) || 0) * days * (Number(d.rate) || 0.7) > cap;
             document.getElementById('tnbSubsidyFormula').textContent = `${d.panel_qty} panels × ${days} days × RM${Number(d.rate).toFixed(2)}${capped ? ` (capped at RM${cap.toLocaleString('en-MY')})` : ''}`;
             document.getElementById('tnbSubsidyAmount').textContent = `- ${formatCurrency(tnbSubsidyAmountFor(days))}`;
         }

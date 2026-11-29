@@ -2139,6 +2139,7 @@ function updateInvoicePreview() {
     document.getElementById('totalAmount').textContent = `RM ${totalAmount.toFixed(2)}`;
     updateWorkspaceStatuses();
     updateRoiCalculator(totalAmount);
+    if (window.TnbSubsidySlider) window.TnbSubsidySlider.refresh();
 }
 
 function updateRoiCalculator(finalTotalAmount) {
@@ -2797,7 +2798,9 @@ document.getElementById('quotationForm')?.addEventListener('submit', async funct
                 // so the discount line reads "<description> (RM X)" instead of a
                 // generic "Discount (RM X)". CEO discount keeps its own label.
                 discount_description: customDiscounts.map(d => (d.description || '').trim()).filter(Boolean).join(' | ') || null,
-                followUpDays: data.follow_up_days || null
+                followUpDays: data.follow_up_days || null,
+                // TNB Bill Subsidy Promo days from the slider (null = not set).
+                tnb_subsidy_days: window.TnbSubsidySlider ? window.TnbSubsidySlider.getDaysForSave() : null
             }
         });
 
@@ -2828,6 +2831,8 @@ document.getElementById('quotationForm')?.addEventListener('submit', async funct
         const result = await response.json();
 
         if (response.ok && result.success) {
+            // The invoice is saved either way; this only tells the agent if the TNB subsidy step failed.
+            if (result.tnb_subsidy_error) alert(result.tnb_subsidy_error + '\nThe invoice was saved. Set the subsidy again in Invoice Office.');
             window.location.href = resolveCreateFlowNextUrl(result);
         } else {
             alert('Error: ' + (result.error || result.detail || 'Failed to process quotation'));

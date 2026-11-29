@@ -1307,7 +1307,7 @@ router.post('/api/v1/invoice-office/:bubbleId/items/:itemId/hybrid-upgrade', req
 });
 
 // ---------------------------------------------------------------------------
-// TNB Bill Subsidy Promo (until 31 Dec 2026): RM0.75 / panel / day, 0-60 days.
+// TNB Bill Subsidy Promo (until 31 Dec 2026): RM0.7 / panel / day, 0-60 days.
 // ---------------------------------------------------------------------------
 let tnbSubsidyUploader = null;
 function getTnbSubsidyUploader() {

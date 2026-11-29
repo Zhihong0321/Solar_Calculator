@@ -9,6 +9,7 @@ const { listEvChargerQuotePackages } = require('../services/invoiceLookupSupport
 const invoiceHistoryRepo = require('../services/invoiceHistoryRepo');
 const { writeActivity } = require('../../../core/activityLog/writeActivity');
 const { splitNameLog } = require('../../Customer/services/customerNameLog');
+const tnbBillSubsidy = require('../services/tnbBillSubsidy');
 let beginAgentAuditTransaction = async (client) => {
     await client.query('BEGIN');
 };
@@ -31,6 +32,34 @@ try {
 }
 
 const router = express.Router();
+
+/**
+ * TNB Bill Subsidy days chosen on the Create / Edit invoice page.
+ * Runs after the invoice is saved, in its own transaction. It never stops the
+ * save: a failure is logged and returned as a message so the page can show it.
+ * Returns null when nothing was asked for or it worked.
+ */
+async function applyTnbSubsidyDaysSafe(bubbleId, rawDays, req) {
+    if (rawDays === undefined || rawDays === null || rawDays === '') return null;
+    const days = Number(rawDays);
+    if (!Number.isFinite(days)) return null;
+    const userId = getAuthenticatedUserId(req);
+    let client = null;
+    try {
+        client = await pool.connect();
+        const auditContext = await resolveAgentAuditContext(client, req.user);
+        await beginAgentAuditTransaction(client, auditContext);
+        await tnbBillSubsidy.setSubsidyDays(client, bubbleId, days, userId);
+        await client.query('COMMIT');
+        return null;
+    } catch (err) {
+        if (client) await client.query('ROLLBACK').catch(() => {});
+        console.error('[TnbBillSubsidy] apply from create/edit failed (invoice saved without this change):', bubbleId, err.message);
+        return `TNB Bill Subsidy was not applied: ${err.message}`;
+    } finally {
+        if (client) client.release();
+    }
+}
 
 function safeJson(value) {
     if (value === null || value === undefined) return null;
@@ -602,10 +631,12 @@ router.post('/api/v1/invoices/on-the-fly', requireAuth, async (req, res) => {
         const result = await invoiceService.createInvoice(pool, invoiceData);
 
         if (result.success) {
+            const tnbSubsidyError = await applyTnbSubsidyDaysSafe(result.data.bubbleId, invoiceData.tnb_subsidy_days, req);
             res.json({
                 success: true,
                 data: result.data,
-                invoice_link: result.data.shareToken ? `/view/${result.data.shareToken}` : null
+                invoice_link: result.data.shareToken ? `/view/${result.data.shareToken}` : null,
+                tnb_subsidy_error: tnbSubsidyError
             });
 
             writeActivity({
@@ -731,12 +762,14 @@ router.post('/api/v1/invoices/:bubbleId/version', requireAuth, async (req, res) 
         invoiceData.auditActor = req.user;
 
         const result = await invoiceService.createInvoiceVersion(pool, bubbleId, invoiceData);
-        
+
         if (result.success) {
+            const tnbSubsidyError = await applyTnbSubsidyDaysSafe(result.data.bubbleId || bubbleId, invoiceData.tnb_subsidy_days, req);
             res.json({
                 success: true,
                 data: result.data,
-                invoice_link: result.data.shareToken ? `/view/${result.data.shareToken}` : null
+                invoice_link: result.data.shareToken ? `/view/${result.data.shareToken}` : null,
+                tnb_subsidy_error: tnbSubsidyError
             });
 
             writeActivity({

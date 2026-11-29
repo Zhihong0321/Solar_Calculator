@@ -182,7 +182,7 @@ function generateInvoiceHtmlV2(invoice, template, options = {}) {
     const tnbSubsidyInfo = invoice.tnb_bill_subsidy || {};
     const tnbSubsidyPanels = parseInt(tnbSubsidyInfo.panel_qty, 10) || 0;
     const tnbSubsidyDays = parseInt(tnbSubsidyInfo.days, 10) || 0;
-    const tnbSubsidyRate = Number(tnbSubsidyInfo.rate) || 0.75;
+    const tnbSubsidyRate = Number(tnbSubsidyInfo.rate) || 0.7;
 
     const normalizedEstimate = normalizeSolarEstimateFields({
         customerAverageTnb: invoice.customer_average_tnb,

@@ -73,6 +73,10 @@
                                         <div class="mb-2 flex items-center justify-between"><span class="font-semibold text-slate-900">Subtotal:</span><span class="font-semibold text-slate-900" id="subtotal">RM 0.00</span></div>
                                         <div class="mb-2 flex items-center justify-between" id="sstRow" style="display: none;"><span class="text-slate-700">SST (6%):</span><span class="text-slate-700" id="sstAmount">RM 0.00</span></div>
                                         <div class="flex items-center justify-between border-t border-slate-200 pt-3"><span class="text-xl font-bold text-slate-900">Total Amount:</span><span class="text-xl font-bold text-green-600" id="totalAmount">RM 0.00</span></div>
+                                        <div id="tnbSubsidyTotalsRow" class="hidden mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5">
+                                            <div class="flex items-center justify-between"><span class="text-sm text-amber-800">TNB Bill Subsidy Promo</span><span class="text-sm font-bold text-amber-700" id="tnbSubsidyDeduct">- RM 0.00</span></div>
+                                            <div class="mt-1 flex items-center justify-between"><span class="text-sm font-bold text-amber-900">Total after subsidy</span><span class="text-base font-extrabold text-amber-700" id="tnbSubsidyNetTotal">RM 0.00</span></div>
+                                        </div>
 
                                         <!-- Live ROI Calculator -->
                                         <div id="roiCalculatorSection" class="mt-4 border-t-2 border-emerald-200 pt-4 space-y-2">
@@ -293,6 +297,23 @@
                             <!-- Promotions (relocated from Price Controls) -->
                             <div id="promotionOptionsSlot" class="mt-4"></div>
 
+                            <!-- TNB Bill Subsidy Promo slider (shared script: js/pages/tnb_subsidy_slider.js) -->
+                            <div id="tnbSubsidySlider" class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h3 class="text-lg font-bold text-amber-900">TNB Bill Subsidy Promo</h3>
+                                        <p class="mt-1 text-sm text-amber-800">RM0.7 per panel per day, 0-60 days, max RM1,000. Valid until 31 Dec 2026. Not part of the discount budget.</p>
+                                    </div>
+                                    <span id="tnbSubsidyAmountText" class="flex-shrink-0 text-xl font-extrabold text-amber-700">- RM 0.00</span>
+                                </div>
+                                <div class="mt-3 flex items-center gap-3">
+                                    <input type="range" id="tnbSubsidyDays" min="0" max="60" step="1" value="0" class="flex-1" style="accent-color:#D97706">
+                                    <span id="tnbSubsidyDaysLabel" class="w-20 text-right text-sm font-black text-slate-900">0 days</span>
+                                </div>
+                                <p id="tnbSubsidyFormula" class="mt-2 text-sm font-semibold text-amber-900">0 panels × 0 days × RM0.70</p>
+                                <p id="tnbSubsidyStatus" class="mt-2 text-xs text-amber-800">Loading the current subsidy...</p>
+                            </div>
+
                             <!-- Custom Discount Panel -->
                             <div class="mt-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-4">
                                 <h3 class="text-lg font-bold text-indigo-900">Add Custom Discount</h3>
@@ -430,6 +451,7 @@
     <script src="/js/components/customerNameLog.js"></script>
     <script src="/js/components/invoiceVoucherStep.js"></script>
     <script src="/js/pages/invoice_page_shared.js"></script>
+    <script src="/js/pages/tnb_subsidy_slider.js"></script>
     <script src="/js/pages/edit_invoice.js"></script>
 </body>
 </html>

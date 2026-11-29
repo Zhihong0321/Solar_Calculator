@@ -2301,6 +2301,7 @@ function updateInvoicePreview() {
     document.getElementById('totalAmount').textContent = `RM ${totalAmount.toFixed(2)}`;
     updateWorkspaceStatuses();
     updateRoiCalculator(totalAmount);
+    if (window.TnbSubsidySlider) window.TnbSubsidySlider.refresh();
 }
 
 // Live ROI Calculator
@@ -2389,6 +2390,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     window.editInvoiceId = editInvoiceId;
+
+    // Load the invoice's current TNB Bill Subsidy days into the slider (non-blocking).
+    if (window.TnbSubsidySlider) window.TnbSubsidySlider.loadExisting(editInvoiceId);
 
     // Show loading warning
     document.getElementById('warningMessage').classList.remove('hidden');
@@ -2677,7 +2681,9 @@ document.getElementById('quotationForm')?.addEventListener('submit', async funct
             applyEarthMonthGoGreenBonus: document.getElementById('applyEarthMonthGoGreenBonus')?.checked || false,
             // Carry the custom discount description(s) so re-saving keeps the
             // descriptive discount line instead of relabelling to "Discount".
-            discount_description: customDiscounts.map(d => (d.description || '').trim()).filter(Boolean).join(' | ') || null
+            discount_description: customDiscounts.map(d => (d.description || '').trim()).filter(Boolean).join(' | ') || null,
+            // TNB Bill Subsidy Promo days from the slider (null = keep the current subsidy as is).
+            tnb_subsidy_days: window.TnbSubsidySlider ? window.TnbSubsidySlider.getDaysForSave() : null
         }
     });
 
@@ -2708,6 +2714,8 @@ document.getElementById('quotationForm')?.addEventListener('submit', async funct
         const result = await response.json();
 
         if (response.ok && result.success) {
+            // The invoice is saved either way; this only tells the agent if the TNB subsidy step failed.
+            if (result.tnb_subsidy_error) alert(result.tnb_subsidy_error + '\nThe invoice was saved. Check the subsidy in Invoice Office.');
             const newVersionInvoiceId = result?.data?.bubbleId || window.editInvoiceId;
             window.location.href = `/view/${encodeURIComponent(newVersionInvoiceId)}`;
         } else {
