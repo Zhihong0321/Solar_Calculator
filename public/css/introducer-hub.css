@@ -87,6 +87,9 @@ a { color: inherit; }
 .ih-stat-label { font-size: 11px; font-weight: 700; color: var(--ih-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .ih-stat-value { margin-top: 4px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ih-stat-value.money { color: var(--ih-success); font-size: 18px; }
+/* 3 narrow stat boxes in the Introducer sheet: let RM amounts shrink and wrap instead of being cut off */
+.ih-sheet .ih-stat { padding: 10px; }
+.ih-sheet .ih-stat-value.money { font-size: 15px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 @media (max-width: 560px) {
   .ih-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
