@@ -167,6 +167,7 @@ function shapeIntroducer(row, agentBubbleId) {
     address: text(row?.address) || text(notes.address),
     signupChannel: text(notes.source) || text(row?.created_by),
     addedByMe: text(notes.agentId) !== '' && text(notes.agentId) === text(agentBubbleId),
+    removed: Boolean(text(notes.deletedAt)),
     createdAt: row?.created_at || null,
     payout: shapePayout(row),
     stats: {
@@ -318,6 +319,7 @@ async function listMyIntroducers(client, agent) {
        WHERE c.customer_id LIKE 'ref\\_%'
          AND c.created_by = $3
          AND position($2 in COALESCE(c.notes, '')) > 0
+         AND position('"deletedAt"' in COALESCE(c.notes, '')) = 0
      )
      SELECT c.customer_id, c.name, c.phone, c.email, c.address, c.ic_number, c.tin,
             c.bank_name, c.bank_account, c.notes, c.created_by, c.created_at,
@@ -361,6 +363,7 @@ async function lookupIntroducersByPhone(client, agent, phone) {
     `SELECT c.customer_id, c.name, c.phone, c.created_at
      FROM customer c
      WHERE right(regexp_replace(COALESCE(c.phone, ''), '\\D', '', 'g'), 9) = $1
+       AND position('"deletedAt"' in COALESCE(c.notes, '')) = 0
        AND (c.customer_id LIKE 'ref\\_%'
             OR EXISTS (SELECT 1 FROM referral r WHERE r.linked_customer_profile = c.customer_id AND r.deleted_at IS NULL))
      ORDER BY c.created_at DESC NULLS LAST
@@ -777,6 +780,78 @@ async function updateLeadStatus(client, lead, data) {
   return { updated, warnings };
 }
 
+/**
+ * Soft-delete an Introducer (nothing is erased):
+ *  - the agent's own active Leads from this Introducer -> referral.deleted_at / deleted_by (same as the manager delete)
+ *  - their Portal lead profiles -> notes.deletedAt / deletedBy
+ *  - the Introducer customer row -> notes.deletedAt / deletedBy (customer has no deleted_at column)
+ * Leads that belong to other agents are left active; their hub shows this Introducer labelled "Removed".
+ */
+async function removeIntroducer(client, agent, introducerId) {
+  const now = new Date().toISOString();
+  const by = text(agent?.bubbleId) || null;
+  const mark = (rawNotes) => {
+    const notes = parseNotes(rawNotes);
+    notes.deletedAt = now;
+    notes.deletedBy = by || '';
+    return JSON.stringify(notes);
+  };
+
+  const leadsRes = await client.query(
+    `UPDATE referral r
+     SET deleted_at = NOW(), deleted_by = $3, updated_at = NOW()
+     WHERE r.linked_customer_profile = $1
+       AND r.deleted_at IS NULL
+       AND ${ASSIGNMENT_EXPR} = ANY($2::text[])
+     RETURNING r.bubble_id`,
+    [introducerId, agent.identifiers, by]
+  );
+
+  const profilesRes = await client.query(
+    `SELECT c.customer_id, c.notes
+     FROM customer c
+     WHERE c.created_by = $1
+       AND c.customer_id IN (
+         SELECT r.linked_invoice FROM referral r
+         WHERE r.linked_customer_profile = $1
+           AND r.linked_invoice LIKE 'cust\\_%'
+           AND ${ASSIGNMENT_EXPR} = ANY($2::text[])
+       )`,
+    [introducerId, agent.identifiers]
+  );
+  for (const row of profilesRes.rows) {
+    await client.query(
+      `UPDATE customer SET notes = $1, updated_by = $2, updated_at = NOW() WHERE customer_id = $3`,
+      [mark(row.notes), by, row.customer_id]
+    );
+  }
+
+  const introRes = await client.query(`SELECT notes FROM customer WHERE customer_id = $1 LIMIT 1`, [introducerId]);
+  if (introRes.rows.length) {
+    await client.query(
+      `UPDATE customer SET notes = $1, updated_by = $2, updated_at = NOW() WHERE customer_id = $3`,
+      [mark(introRes.rows[0].notes), by, introducerId]
+    );
+  }
+
+  const othersRes = await client.query(
+    `SELECT COUNT(*) AS n FROM referral r WHERE r.linked_customer_profile = $1 AND r.deleted_at IS NULL`,
+    [introducerId]
+  );
+  const othersActive = parseInt(othersRes.rows[0]?.n || 0, 10) || 0;
+  const warnings = othersActive
+    ? [`${othersActive} Lead(s) from this Introducer belong to other agents and stay active; they will see the Introducer labelled "Removed".`]
+    : [];
+
+  return {
+    introducerFound: introRes.rows.length > 0,
+    leadsRemoved: leadsRes.rows.length,
+    leadProfilesRemoved: profilesRes.rows.length,
+    othersActive,
+    warnings
+  };
+}
+
 module.exports = {
   LEAD_STATUSES,
   PROJECT_TYPES,
@@ -805,6 +880,7 @@ module.exports = {
   // writes
   createIntroducer,
   updateIntroducer,
+  removeIntroducer,
   createLead,
   updateLead,
   updateLeadStatus

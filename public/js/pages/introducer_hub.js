@@ -288,7 +288,7 @@
                 <span><b>${num(i.stats && i.stats.deals)}</b> quotations</span>
                 <span>Commission <b>${money(i.stats && i.stats.commission)}</b></span>
             </div>
-            <div class="ih-meta">${payoutTag(i)}${i.addedByMe ? '<span class="ih-tag info">Added by me</span>' : ''}</div>
+            <div class="ih-meta">${i.removed ? '<span class="ih-tag warn">Removed</span>' : ''}${payoutTag(i)}${i.addedByMe ? '<span class="ih-tag info">Added by me</span>' : ''}</div>
         </article>`).join('');
     }
 
@@ -734,6 +734,42 @@
         });
     }
 
+    /** Soft delete: the Introducer and your Leads from them are marked removed, nothing is erased. */
+    function openRemoveIntroducer(introId) {
+        const intro = state.introducers.find((i) => i.id === introId);
+        if (!intro) return;
+        const myLeads = state.leads.filter((l) => l.introducerId === intro.id);
+        const withQuote = myLeads.filter((l) => l.deal).length;
+        const body = `<div class="ih-form">
+            <p style="margin:0">Remove <b>${esc(introducerLabel(intro))}</b>${intro.phone ? ` (${esc(intro.phone)})` : ''}?</p>
+            <div class="ih-note">
+                This also removes <b>${myLeads.length}</b> of your Lead${myLeads.length === 1 ? '' : 's'} from this Introducer.${withQuote ? ` ${withQuote} of them ${withQuote === 1 ? 'has a quotation; the quotation itself is not touched' : 'have quotations; the quotations themselves are not touched'}.` : ''}
+                <ul>
+                    <li>It is a soft delete: the records are kept and marked as removed, so they can be restored.</li>
+                    <li>Leads that belong to other agents stay active.</li>
+                </ul>
+            </div>
+        </div>`;
+        const foot = '<button class="ih-btn ghost" type="button" data-close>Cancel</button><button class="ih-btn danger-solid" type="button" id="confirmRemoveIntroBtn">Remove</button>';
+        openSheet('Remove Introducer', body, foot, () => {
+            $('confirmRemoveIntroBtn').addEventListener('click', async (e) => {
+                const btn = e.currentTarget;
+                setBusy(btn, true);
+                try {
+                    const res = await api(`/introducers/${encodeURIComponent(intro.id)}`, { method: 'DELETE' });
+                    closeSheet();
+                    const d = res.data || {};
+                    toast(`Introducer removed${d.leadsRemoved ? ` with ${d.leadsRemoved} Lead${d.leadsRemoved === 1 ? '' : 's'}` : ''}.`, res.warnings);
+                    await load();
+                } catch (err) {
+                    toast(`Could not remove: ${err.message}`, [], true);
+                } finally {
+                    setBusy(btn, false);
+                }
+            });
+        });
+    }
+
     function openIntroducerDetail(introId) {
         const intro = state.introducers.find((i) => i.id === introId);
         if (!intro) { closeSheet(); return; }
@@ -745,7 +781,7 @@
             <div class="ih-card-top">
                 <div>
                     <p class="ih-card-sub">${esc(intro.phone || 'No phone')}${intro.email ? ` · ${esc(intro.email)}` : ''}</p>
-                    <div class="ih-meta" style="margin-top:6px">${payoutTag(intro)}${intro.nameIsPlaceholder ? '<span class="ih-tag muted">Name not given</span>' : ''}</div>
+                    <div class="ih-meta" style="margin-top:6px">${intro.removed ? '<span class="ih-tag warn">Removed</span>' : ''}${payoutTag(intro)}${intro.nameIsPlaceholder ? '<span class="ih-tag muted">Name not given</span>' : ''}</div>
                 </div>
                 ${contactButtons(intro.phone)}
             </div>
@@ -769,8 +805,9 @@
             <h3 class="ih-section-title">Quotations</h3>
             ${deals.length ? `<div class="ih-list">${deals.map((l) => `<a class="ih-pick" style="text-decoration:none" href="/invoice-office?id=${encodeURIComponent(l.deal.invoiceBubbleId)}"><span>${esc(l.deal.invoiceNumber || l.deal.invoiceBubbleId)}<br><small>${esc(l.name)} · ${esc(l.deal.status || '–')}</small></span><strong>${money(l.deal.totalAmount)}</strong></a>`).join('')}</div>` : '<div class="ih-empty" style="padding:16px">No quotations yet.</div>'}
         </div>`;
-        const foot = '<button class="ih-btn" type="button" id="editIntroBtn">Edit details</button><button class="ih-btn primary" type="button" id="addLeadForIntroBtn">+ Add Lead</button>';
+        const foot = '<button class="ih-btn danger" type="button" id="removeIntroBtn">Remove</button><button class="ih-btn" type="button" id="editIntroBtn">Edit details</button><button class="ih-btn primary" type="button" id="addLeadForIntroBtn">+ Add Lead</button>';
         openSheet(introducerLabel(intro), body, foot, () => {
+            $('removeIntroBtn').addEventListener('click', () => openRemoveIntroducer(intro.id));
             $('editIntroBtn').addEventListener('click', () => openIntroducerForm(intro.id));
             $('addLeadForIntroBtn').addEventListener('click', () => openAddLead(intro.id));
             $('sheetBody').querySelectorAll('[data-goto-lead]').forEach((el) => el.addEventListener('click', () => {

@@ -113,6 +113,26 @@ router.put('/api/v1/introducer-hub/introducers/:id', requireAuth, (req, res) =>
   })
 );
 
+/** Soft delete: records are kept and marked deleted (see repo.removeIntroducer). */
+router.delete('/api/v1/introducer-hub/introducers/:id', requireAuth, (req, res) =>
+  withAgent(req, res, async (client, agent) => {
+    const introducerId = String(req.params.id || '');
+    const mine = await repo.isMyIntroducer(client, agent, introducerId);
+    if (!mine) {
+      return res.status(403).json({ success: false, error: 'This Introducer is not linked to you.' });
+    }
+    const result = await inTransaction(client, agent, () => repo.removeIntroducer(client, agent, introducerId));
+    if (!result.introducerFound) {
+      return res.status(404).json({ success: false, error: 'Introducer not found.' });
+    }
+    res.json({
+      success: true,
+      data: { introducerId, leadsRemoved: result.leadsRemoved, leadProfilesRemoved: result.leadProfilesRemoved, othersActive: result.othersActive },
+      warnings: result.warnings
+    });
+  })
+);
+
 // ---------- leads ----------
 
 /**

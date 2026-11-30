@@ -217,6 +217,8 @@ a { color: inherit; }
 .ih-btn.primary { background: var(--ih-accent); border-color: var(--ih-accent); color: #fff; }
 .ih-btn.dark { background: var(--ih-navy); border-color: var(--ih-navy); color: #fff; }
 .ih-btn.ghost { background: transparent; }
+.ih-btn.danger { color: var(--ih-declined); border-color: #fecaca; flex: 0 0 auto; }
+.ih-btn.danger-solid { background: var(--ih-declined); border-color: var(--ih-declined); color: #fff; }
 .ih-btn.small { flex: 0 0 auto; padding: 6px 10px; min-height: 32px; font-size: 12px; }
 .ih-btn[disabled] { opacity: 0.6; cursor: wait; }
 

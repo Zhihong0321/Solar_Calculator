@@ -288,6 +288,46 @@ const tests = {
     assert.deepEqual(res.warnings, []);
   },
 
+  async removeIntroducerIsSoftDelete() {
+    const client = fakeClient((sql) => {
+      if (/UPDATE referral r\s+SET deleted_at/.test(sql)) return { rows: [{ bubble_id: 'reflead_1' }, { bubble_id: 'reflead_2' }] };
+      if (/SELECT c\.customer_id, c\.notes/.test(sql)) return { rows: [{ customer_id: 'cust_p1', notes: '{"relationship":"Friend"}' }] };
+      if (/SELECT notes FROM customer WHERE customer_id/.test(sql)) return { rows: [{ notes: '{"kind":"referral_account","source":"whatsapp_agent"}' }] };
+      if (/SELECT COUNT\(\*\) AS n FROM referral/.test(sql)) return { rows: [{ n: '0' }] };
+      return null;
+    });
+    const res = await repo.removeIntroducer(client, AGENT, 'ref_a');
+    assert.equal(client.calls.filter((c) => /DELETE\s/i.test(c.sql)).length, 0, 'never a hard DELETE');
+    const leadUpdate = client.calls.find((c) => /UPDATE referral r\s+SET deleted_at/.test(c.sql));
+    assert.deepEqual(leadUpdate.values, ['ref_a', AGENT.identifiers, AGENT.bubbleId]);
+    assert.match(leadUpdate.sql, /deleted_at IS NULL/);
+    assert.match(leadUpdate.sql, /= ANY\(\$2::text\[\]\)/, 'only my own Leads');
+    const custUpdates = client.calls.filter((c) => /UPDATE customer SET notes/.test(c.sql));
+    assert.equal(custUpdates.length, 2, 'lead profile + introducer');
+    const introNotes = JSON.parse(custUpdates[1].values[0]);
+    assert.equal(introNotes.source, 'whatsapp_agent', 'Portal keys kept');
+    assert.ok(introNotes.deletedAt);
+    assert.equal(introNotes.deletedBy, AGENT.bubbleId);
+    assert.equal(custUpdates[1].values[2], 'ref_a');
+    assert.deepEqual({ found: res.introducerFound, leads: res.leadsRemoved, profiles: res.leadProfilesRemoved, warnings: res.warnings }, { found: true, leads: 2, profiles: 1, warnings: [] });
+  },
+
+  async removeIntroducerLabelsOtherAgentsLeads() {
+    const client = fakeClient((sql) => {
+      if (/SELECT notes FROM customer WHERE customer_id/.test(sql)) return { rows: [{ notes: '{}' }] };
+      if (/SELECT COUNT\(\*\) AS n FROM referral/.test(sql)) return { rows: [{ n: '3' }] };
+      return null;
+    });
+    const res = await repo.removeIntroducer(client, AGENT, 'ref_b');
+    assert.equal(res.othersActive, 3);
+    assert.equal(res.warnings.length, 1);
+  },
+
+  removedIntroducerIsLabelled() {
+    assert.equal(repo.shapeIntroducer({ customer_id: 'ref_x', notes: '{"deletedAt":"2026-11-30T00:00:00Z"}' }).removed, true);
+    assert.equal(repo.shapeIntroducer({ customer_id: 'ref_y', notes: '{}' }).removed, false);
+  },
+
   async updateLeadWithoutAnyCustomerLabelsSkippedFields() {
     const client = fakeClient();
     const res = await repo.updateLead(client, AGENT, { bubble_id: 'reflead_1', linked_invoice: '', linked_customer_profile: 'ref_a', mobile_number: '' }, { area: 'X' });
