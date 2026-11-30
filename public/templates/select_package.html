@@ -161,7 +161,10 @@
         }
 
         function selectPackage(bubbleId) {
-            window.location.href = `/create-invoice?linked_package=${bubbleId}`;
+            // Carry a Lead picked in the Introducer hub through to Create Invoice.
+            const linkedLead = new URLSearchParams(window.location.search).get('linked_referral');
+            const leadParam = linkedLead ? `&linked_referral=${encodeURIComponent(linkedLead)}` : '';
+            window.location.href = `/create-invoice?linked_package=${bubbleId}${leadParam}`;
         }
 
         function formatCurrency(amount) {

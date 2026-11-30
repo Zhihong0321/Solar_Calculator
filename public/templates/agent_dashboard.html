@@ -242,9 +242,9 @@
         <i class="fa-solid fa-arrow-up-right-from-square w-5"></i>
         <span>External Tools</span>
       </a>
-      <a href="/my-referal" class="nav-link">
+      <a href="/introducer-hub" class="nav-link">
         <i class="fa-solid fa-user-group w-5"></i>
-        <span>My Referrals</span>
+        <span>Introducer Leads</span>
       </a>
       <a href="/google-review" class="nav-link">
         <i class="fa-solid fa-star w-5"></i>
@@ -382,7 +382,7 @@
                 Action Needed
               </p>
               <p class="text-sm font-bold text-white">
-                Review your waiting referral leads
+                Review your waiting Introducer leads
               </p>
             </div>
           </div>
@@ -564,13 +564,13 @@
             </p>
           </a>
 
-          <a href="/my-referal" class="tool-card">
+          <a href="/introducer-hub" class="tool-card">
             <div class="tool-icon">
               <i class="fa-solid fa-user-group text-2xl text-teal-600"></i>
             </div>
-            <h3 class="text-sm font-bold text-slate-900">My Referrals</h3>
+            <h3 class="text-sm font-bold text-slate-900">Introducer Leads</h3>
             <p class="text-[10px] text-slate-400 font-medium mt-1">
-              Assigned Referral Leads
+              Leads from your Introducers
             </p>
           </a>
 
@@ -1053,7 +1053,7 @@
       } catch (error) {
         console.error("Error fetching pending lead notification:", error);
         if (countElement) countElement.textContent = "--";
-        if (messageElement) messageElement.textContent = "Unable to load referral notifications";
+        if (messageElement) messageElement.textContent = "Unable to load lead notifications";
       }
     }
 

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Introducer Leads | ETERNALGY OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/introducer-hub.css">
+</head>
+<body>
+    <header class="ih-header">
+        <div class="ih-header-inner">
+            <a href="/agent/home" class="ih-back" title="Back to Dashboard" aria-label="Back to Dashboard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </a>
+            <div>
+                <h1 class="ih-title">Introducer Leads</h1>
+                <p class="ih-subtitle">Your Introducers, the Leads they bring, and their quotations</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="ih-main">
+        <section class="ih-summary" aria-label="Summary">
+            <div class="ih-stat"><div class="ih-stat-label">Leads</div><div class="ih-stat-value" id="statLeads">–</div></div>
+            <div class="ih-stat"><div class="ih-stat-label">Pending</div><div class="ih-stat-value" id="statPending">–</div></div>
+            <div class="ih-stat"><div class="ih-stat-label">Successful</div><div class="ih-stat-value" id="statSuccessful">–</div></div>
+            <div class="ih-stat"><div class="ih-stat-label">Introducer commission</div><div class="ih-stat-value money" id="statCommission">–</div></div>
+        </section>
+
+        <nav class="ih-tabs" role="tablist" aria-label="Sections">
+            <button class="ih-tab" role="tab" data-tab="leads" aria-selected="true">Leads<span class="ih-count" id="countLeads"></span></button>
+            <button class="ih-tab" role="tab" data-tab="introducers" aria-selected="false">Introducers<span class="ih-count" id="countIntroducers"></span></button>
+            <button class="ih-tab" role="tab" data-tab="quotations" aria-selected="false">Quotations<span class="ih-count" id="countQuotations"></span></button>
+        </nav>
+
+        <div id="loadError" class="ih-error ih-hidden"></div>
+
+        <!-- Leads -->
+        <section id="tab-leads" role="tabpanel">
+            <div class="ih-toolbar">
+                <div class="ih-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="leadSearch" type="search" placeholder="Search lead, phone or Introducer" autocomplete="off">
+                </div>
+                <div class="ih-chips" id="leadChips"></div>
+            </div>
+            <div class="ih-list" id="leadList"><div class="ih-loading">Loading leads…</div></div>
+        </section>
+
+        <!-- Introducers -->
+        <section id="tab-introducers" role="tabpanel" class="ih-hidden">
+            <div class="ih-toolbar">
+                <div class="ih-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="introSearch" type="search" placeholder="Search Introducer name or phone" autocomplete="off">
+                </div>
+                <div class="ih-chips" id="introChips"></div>
+            </div>
+            <div class="ih-actions" style="margin:0 0 12px"><button class="ih-btn dark" id="addIntroducerBtn" type="button">+ New Introducer</button></div>
+            <div class="ih-list" id="introList"><div class="ih-loading">Loading Introducers…</div></div>
+        </section>
+
+        <!-- Quotations -->
+        <section id="tab-quotations" role="tabpanel" class="ih-hidden">
+            <div class="ih-list" id="quoteList"><div class="ih-loading">Loading quotations…</div></div>
+        </section>
+    </main>
+
+    <button class="ih-fab" id="addLeadFab" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add Lead
+    </button>
+
+    <dialog class="ih-sheet" id="sheet" aria-labelledby="sheetTitle">
+        <div class="ih-sheet-head">
+            <h2 class="ih-sheet-title" id="sheetTitle"></h2>
+            <button class="ih-sheet-close" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <div class="ih-sheet-body" id="sheetBody"></div>
+        <div class="ih-sheet-foot" id="sheetFoot"></div>
+    </dialog>
+
+    <div class="ih-toast ih-hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/js/pages/introducer_hub.js"></script>
+    <script src="/js/navigation.js"></script>
+</body>
+</html>

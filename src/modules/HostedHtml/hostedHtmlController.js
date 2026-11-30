@@ -67,7 +67,7 @@ const RESERVED_FRIENDLY_SLUGS = new Set([
     'chat-dashboard', 'chat-settings', 'domestic', 'domestic-mobile',
     'domestic-legacy', 'domestic-v3', 'domestic-v4', 'domestic-preview',
     'non-domestic', 'eei-optimizer', 'invoice-chat', 'bug-dashboard',
-    'bug-chat', 'my-seda', 'my-referal', 'my-emails', 'shared-email-access',
+    'bug-chat', 'my-seda', 'my-referal', 'introducer-hub', 'my-emails', 'shared-email-access',
     'voucher-management', 'serial-scanner', 'help', 'company-cloud', 'hosted-html',
     'agent-registration', 'v2-part-1', 'battery_guide', 'health',
     'activity-report', 'activity-live-board', 'activity-review',

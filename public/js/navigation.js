@@ -165,6 +165,24 @@
             mobileHideSelectors: ['body > header']
         },
         {
+            pageKey: 'introducer-hub',
+            path: '/introducer-hub',
+            title: 'Introducer Leads',
+            rootTab: TOOLS_ROOT_KEY,
+            routeType: 'tool',
+            stack: 'introducer',
+            showBack: true,
+            parentPage: 'agent-home',
+            toolGroup: 'Workspace',
+            toolLabel: 'Introducer Leads',
+            toolDescription: 'Leads from your Introducers',
+            icon: 'referral',
+            primaryAction: { kind: 'handler', handlerName: 'openAddIntroducerLead', label: 'Add Lead', icon: 'plus' },
+            mobileHideSelectors: ['body > header.ih-header', 'body > #addLeadFab'],
+            floatingOffsetSelectors: ['#toast']
+        },
+        {
+            // Old page: still reachable by URL, no longer listed in the tools menu.
             pageKey: 'my-referal',
             path: '/my-referal',
             title: 'My Referrals',
@@ -173,10 +191,6 @@
             stack: 'referral',
             showBack: true,
             parentPage: 'agent-home',
-            toolGroup: 'Workspace',
-            toolLabel: 'Referrals',
-            toolDescription: 'Referral tracking',
-            icon: 'referral',
             mobileHideSelectors: ['body > div.bg-slate-900']
         },
         {
