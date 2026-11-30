@@ -343,8 +343,9 @@
         if (current && !list.includes(current)) list.push(current);
         return `<select id="${id}">${placeholder !== undefined ? opt('', placeholder, !current) : ''}${list.map((v) => opt(v, v, v === current)).join('')}</select>`;
     }
-    function field(label, inner, hint) {
-        return `<div class="ih-field"><label>${esc(label)}</label>${inner}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+    function field(label, inner, hint, required = false) {
+        const mark = required ? ' <span class="ih-req" aria-hidden="true">*</span>' : '';
+        return `<div class="ih-field"><label>${esc(label)}${mark}</label>${inner}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
     }
     function input(id, value, attrs = '') {
         return `<input id="${id}" value="${esc(value)}" ${attrs}>`;
@@ -362,9 +363,10 @@
 
     function leadFieldsHtml(lead = {}) {
         return `<fieldset class="ih-fieldset"><legend>Lead (customer introduced)</legend>
+            <p class="hint" style="margin:0;font-size:12px;color:var(--ih-muted)">Only the contact no. is required. Everything else can be added later.</p>
             <div class="ih-row">
+                ${field('Lead contact no.', input('fLeadPhone', lead.phone, 'type="tel" inputmode="tel" autocomplete="off" required aria-required="true" placeholder="012 345 6789"'), '<span class="ih-field-error" id="leadPhoneError" role="alert"></span><span id="leadPhoneNote"></span>', true)}
                 ${field('Lead name', input('fLeadName', lead.name, 'autocomplete="off" placeholder="Full name"'))}
-                ${field('Lead phone', input('fLeadPhone', lead.phone, 'type="tel" inputmode="tel" autocomplete="off" placeholder="012 345 6789"'), '<span id="leadPhoneNote"></span>')}
             </div>
             <div class="ih-row">
                 ${field('Relationship to Introducer', selectHtml('fRelationship', RELATIONSHIPS, lead.relationship, 'Select…'))}
@@ -404,9 +406,24 @@
         };
     }
 
+    /** Lead contact no. is the one compulsory field: at least 9 digits. */
+    function requireLeadPhone() {
+        const el = $('fLeadPhone');
+        const err = $('leadPhoneError');
+        const ok = digits(el ? el.value : '').length >= 9;
+        if (el) el.classList.toggle('invalid', !ok);
+        if (err) err.textContent = ok ? '' : 'Contact no. is required (at least 9 digits).';
+        if (!ok && $('leadPhoneNote')) $('leadPhoneNote').innerHTML = '';
+        if (!ok && el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        return ok;
+    }
+
     function wireLeadPhoneCheck(excludeId) {
         const phoneEl = $('fLeadPhone');
         if (!phoneEl) return;
+        phoneEl.addEventListener('input', () => {
+            if (phoneEl.classList.contains('invalid') && digits(phoneEl.value).length >= 9) requireLeadPhone();
+        });
         const check = async () => {
             const note = $('leadPhoneNote');
             if (!note) return;
@@ -518,6 +535,7 @@
 
             $('saveLeadBtn').addEventListener('click', async (e) => {
                 const btn = e.currentTarget;
+                if (!requireLeadPhone()) return;
                 const payload = collectLeadFields();
                 const notes = [];
                 if (mode === 'existing' && selectedIntroducerId) {
@@ -527,7 +545,6 @@
                     payload.introducer = { name: val('fIntroName'), phone: val('fIntroPhone') };
                     if (mode === 'existing') notes.push('No Introducer was picked, so a placeholder Introducer was created. Open it under Introducers to fill in the details.');
                 }
-                if (!payload.name && !payload.phone) notes.push('Lead has no name or phone yet; edit it to add them.');
                 setBusy(btn, true);
                 try {
                     const res = await api('/leads', { method: 'POST', body: JSON.stringify(payload) });
@@ -561,6 +578,7 @@
             wireLeadPhoneCheck(lead.id);
             $('saveEditLeadBtn').addEventListener('click', async (e) => {
                 const btn = e.currentTarget;
+                if (!requireLeadPhone()) return;
                 const payload = collectLeadFields();
                 setBusy(btn, true);
                 try {

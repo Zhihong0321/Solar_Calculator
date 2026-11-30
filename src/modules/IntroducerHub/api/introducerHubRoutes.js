@@ -2,7 +2,8 @@
  * [AI-CONTEXT]
  * Domain: Introducer Hub routes (sales agent).
  * UI wording: "Introducer" and "Lead" only. Storage stays on referral/customer/invoice (see introducerHubRepo).
- * Writes never refuse content: odd phones, missing names and duplicate phones are saved and returned as warnings.
+ * Writes never refuse content, with one exception: a Lead must have a contact no. (at least 9 digits).
+ * Odd phone formats, missing names and duplicate phones are saved and returned as warnings.
  */
 const express = require('express');
 const path = require('path');
@@ -12,6 +13,9 @@ const { resolveAuthenticatedUserRecord } = require('../../../core/auth/userIdent
 const repo = require('../services/introducerHubRepo');
 
 const router = express.Router();
+
+// The one compulsory Lead field (requested by the business owner): the Lead's contact no.
+const LEAD_PHONE_REQUIRED = 'Lead contact no. is required (at least 9 digits).';
 
 async function withAgent(req, res, handler) {
   let client = null;
@@ -118,6 +122,9 @@ router.put('/api/v1/introducer-hub/introducers/:id', requireAuth, (req, res) =>
 router.post('/api/v1/introducer-hub/leads', requireAuth, (req, res) =>
   withAgent(req, res, async (client, agent) => {
     const body = req.body || {};
+    if (!repo.hasLeadPhone(body.phone)) {
+      return res.status(400).json({ success: false, error: LEAD_PHONE_REQUIRED });
+    }
     const warnings = [];
     const duplicates = await repo.findLeadsByPhone(client, agent, body.phone);
     if (duplicates.length) {
@@ -152,6 +159,9 @@ router.put('/api/v1/introducer-hub/leads/:id', requireAuth, (req, res) =>
       return res.status(404).json({ success: false, error: 'Lead not found or not assigned to you.' });
     }
     const body = req.body || {};
+    if (body.phone !== undefined && !repo.hasLeadPhone(body.phone)) {
+      return res.status(400).json({ success: false, error: LEAD_PHONE_REQUIRED });
+    }
     const warnings = [];
     if (body.phone !== undefined) {
       const duplicates = await repo.findLeadsByPhone(client, agent, body.phone, lead.bubble_id);

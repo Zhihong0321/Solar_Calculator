@@ -52,6 +52,15 @@ const tests = {
     assert.equal(repo.last9('123'), '');
   },
 
+  leadPhoneIsCompulsory() {
+    assert.equal(repo.hasLeadPhone('012-345 6789'), true);
+    assert.equal(repo.hasLeadPhone('+60 12 345 6789'), true);
+    assert.equal(repo.hasLeadPhone('12345678'), false, '8 digits is not enough');
+    assert.equal(repo.hasLeadPhone(''), false);
+    assert.equal(repo.hasLeadPhone(undefined), false);
+    assert.equal(repo.hasLeadPhone('abc'), false);
+  },
+
   parseNotesNeverThrows() {
     assert.deepEqual(repo.parseNotes('not json'), {});
     assert.deepEqual(repo.parseNotes('[1,2]'), {});

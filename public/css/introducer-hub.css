@@ -316,6 +316,10 @@ a { color: inherit; }
 }
 .ih-field textarea { min-height: 70px; resize: vertical; }
 .ih-field input:focus, .ih-field select:focus, .ih-field textarea:focus { outline: 2px solid rgba(15, 118, 110, 0.35); border-color: var(--ih-accent); }
+.ih-req { color: var(--ih-declined); font-weight: 800; }
+.ih-field input.invalid { border-color: var(--ih-declined); outline: 2px solid rgba(185, 28, 28, 0.2); }
+.ih-field-error { font-size: 12px; font-weight: 600; color: var(--ih-declined); }
+.ih-field-error:empty { display: none; }
 
 .ih-seg { display: flex; gap: 6px; }
 .ih-seg button {

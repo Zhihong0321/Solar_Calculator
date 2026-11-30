@@ -51,6 +51,11 @@ function last9(value) {
   return d.length >= 9 ? d.slice(-9) : '';
 }
 
+/** Lead contact no. is the one compulsory Lead field: at least 9 digits. */
+function hasLeadPhone(value) {
+  return digitsOnly(value).length >= 9;
+}
+
 /** Local Malaysian format 0XXXXXXXXX. Unusual input is kept, and flagged. */
 function toLocalPhone(value) {
   const raw = text(value);
@@ -777,6 +782,7 @@ module.exports = {
   PROJECT_TYPES,
   COMMISSION_RATE,
   // helpers (exported for tests)
+  hasLeadPhone,
   toLocalPhone,
   toIntlPhone,
   last9,
