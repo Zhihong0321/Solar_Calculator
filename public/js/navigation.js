@@ -182,6 +182,21 @@
             floatingOffsetSelectors: ['#toast']
         },
         {
+            pageKey: 'installation-calendar',
+            path: '/installation-calendar',
+            title: 'Installation Calendar',
+            rootTab: TOOLS_ROOT_KEY,
+            routeType: 'tool',
+            stack: 'installation-calendar',
+            showBack: true,
+            parentPage: 'agent-home',
+            toolGroup: 'Workspace',
+            toolLabel: 'Installation Calendar',
+            toolDescription: 'Company installation schedule',
+            icon: 'calendar',
+            mobileHideSelectors: ['body > header.ic-header']
+        },
+        {
             // Old page: still reachable by URL, no longer listed in the tools menu.
             pageKey: 'my-referal',
             path: '/my-referal',
@@ -573,6 +588,7 @@
         users: '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path><circle cx="9.5" cy="7" r="3"></circle><path d="M20 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16.5 4.13a3 3 0 1 1 0 5.74"></path>',
         file: '<path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"></path><path d="M14 2v6h6"></path>',
         chart: '<path d="M3 3v18h18"></path><path d="m7 13 3-3 3 2 5-6"></path>',
+        calendar: '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M3 10h18"></path>',
         grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect>',
         stamp: '<path d="M7 21h10"></path><path d="M8 17h8"></path><path d="M9 17v-1a3 3 0 0 1 3-3 3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v3a3 3 0 0 0 3 3 3 3 0 0 1 3 3v1"></path>',
         mail: '<path d="M4 5h16v14H4z"></path><path d="m4 7 8 6 8-6"></path>',
