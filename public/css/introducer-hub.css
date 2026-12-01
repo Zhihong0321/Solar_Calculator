@@ -119,6 +119,32 @@ a { color: inherit; }
 .ih-tab[aria-selected="true"] { background: var(--ih-navy); color: #fff; }
 .ih-tab .ih-count { font-weight: 600; opacity: 0.75; margin-left: 4px; }
 
+/* ---------- [?] guide ---------- */
+.ih-help {
+  flex: 0 0 40px;
+  height: 40px;
+  align-self: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ih-accent-soft);
+  color: var(--ih-accent-ink);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ih-guide-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: step; }
+.ih-guide-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+.ih-guide-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  flex: 0 0 26px; height: 26px;
+  border-radius: 999px;
+  background: var(--ih-accent); color: #fff;
+  font-size: 13px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ih-guide-steps b { color: var(--ih-text); }
+
 /* ---------- toolbar ---------- */
 .ih-toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 .ih-search {

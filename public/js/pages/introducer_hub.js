@@ -824,6 +824,65 @@
         });
     }
 
+    // ---------- [?] guide (EN / 中文) ----------
+    // Keep it short: 5 steps + 1 tip. Button names stay in English because the buttons are English.
+    const GUIDE = {
+        en: {
+            title: 'How it works',
+            steps: [
+                '<b>Introducer</b> = the person who brings you customers. <b>Lead</b> = the customer they introduce.',
+                'Tap <b>Add Lead</b>, pick the Introducer (or add a new one), and type the lead\'s phone. Only the phone is required.',
+                'Call or WhatsApp the lead, then tap <b>Update status</b>.',
+                'Ready to quote? Tap <b>Create quotation</b>. It is linked to the Introducer automatically.',
+                'Deal closed? Set status to <b>Successful</b> and enter the deal value. The Introducer\'s 2% commission is worked out for you.'
+            ],
+            tip: 'Tip: fill in the Introducer\'s bank details so the commission can be paid.',
+            ok: 'Got it'
+        },
+        zh: {
+            title: '使用说明',
+            steps: [
+                '<b>介绍人 (Introducer)</b> = 帮你介绍客户的人。<b>Lead</b> = 介绍人带来的客户。',
+                '点 <b>Add Lead</b>，选择介绍人（或新增），输入客户电话。只有电话是必填。',
+                '打电话或 WhatsApp 客户，然后点 <b>Update status</b> 更新进度。',
+                '要报价？点 <b>Create quotation</b>，报价单会自动连接到介绍人。',
+                '成交了？把状态改成 <b>Successful</b> 并填写成交金额，系统会自动算出介绍人 2% 佣金。'
+            ],
+            tip: '小提示：填好介绍人的银行资料，佣金才能发放。',
+            ok: '明白了'
+        }
+    };
+    const GUIDE_LANG_KEY = 'ihGuideLang';
+    const GUIDE_SEEN_KEY = 'ihGuideSeen';
+    const store = {
+        get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+        set(k, v) { try { window.localStorage.setItem(k, v); } catch (_) { /* private mode: ignore */ } }
+    };
+
+    function openGuide(lang) {
+        const saved = store.get(GUIDE_LANG_KEY);
+        const browserZh = /^zh/i.test(navigator.language || '');
+        const current = GUIDE[lang] ? lang : (GUIDE[saved] ? saved : (browserZh ? 'zh' : 'en'));
+        store.set(GUIDE_LANG_KEY, current);
+        store.set(GUIDE_SEEN_KEY, '1');
+        const g = GUIDE[current];
+        const body = `<div class="ih-form">
+            <div class="ih-seg" id="guideLang">
+                <button type="button" data-lang="en" aria-pressed="${current === 'en'}">English</button>
+                <button type="button" data-lang="zh" aria-pressed="${current === 'zh'}">中文</button>
+            </div>
+            <ol class="ih-guide-steps">${g.steps.map((step) => `<li><span>${step}</span></li>`).join('')}</ol>
+            <div class="ih-note info">${esc(g.tip)}</div>
+        </div>`;
+        const foot = `<button class="ih-btn primary" type="button" data-close>${esc(g.ok)}</button>`;
+        openSheet(g.title, body, foot, () => {
+            $('guideLang').addEventListener('click', (e) => {
+                const b = e.target.closest('button[data-lang]');
+                if (b && b.dataset.lang !== current) openGuide(b.dataset.lang);
+            });
+        });
+    }
+
     // ---------- tabs & events ----------
     function syncTabs() {
         document.querySelectorAll('.ih-tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === state.tab ? 'true' : 'false'));
@@ -868,10 +927,13 @@
     });
     $('addLeadFab').addEventListener('click', () => openAddLead(''));
     $('addIntroducerBtn').addEventListener('click', () => openIntroducerForm(''));
+    $('helpBtn').addEventListener('click', () => openGuide());
 
     window.IntroducerHub = { reload: load, state };
     window.openAddIntroducerLead = () => openAddLead(''); // mobile shell "Add Lead" button
     syncTabs();
     render();
     load();
+    // First visit only: show the guide once (afterwards it lives behind the [?] button).
+    if (!store.get(GUIDE_SEEN_KEY)) setTimeout(() => { if (!sheet.open) openGuide(); }, 600);
 })();
