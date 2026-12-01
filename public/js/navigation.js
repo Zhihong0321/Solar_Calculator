@@ -224,6 +224,7 @@
             visibleIf: ({ roles }) => roles.includes('hr') || roles.includes('kc')
         },
         {
+            // Hidden from the Tools menu for now; the page still opens by URL.
             pageKey: 'google-review',
             path: '/google-review',
             title: 'Google Review Programme',
@@ -232,10 +233,6 @@
             stack: 'google-review',
             showBack: true,
             parentPage: 'agent-home',
-            toolGroup: 'Workspace',
-            toolLabel: 'Google Review Programme',
-            toolDescription: 'Claim RM15 per client review',
-            icon: 'star',
             mobileHideSelectors: ['body > header.gr-header']
         },
         {
@@ -250,6 +247,7 @@
             mobileHideSelectors: ['body > header.gr-header']
         },
         {
+            // Hidden from the Tools menu for now; the page still opens by URL.
             pageKey: 'google-review-admin',
             path: '/google-review/admin',
             title: 'Google Review Claims',
@@ -258,14 +256,11 @@
             stack: 'google-review-admin',
             showBack: true,
             parentPage: 'agent-home',
-            toolGroup: 'Management',
-            toolLabel: 'Google Review Claims',
-            toolDescription: 'Approve & pay review claims',
-            icon: 'star',
             visibleIf: ({ roles }) => roles.includes('hr') || roles.includes('kc'),
             mobileHideSelectors: ['body > header.gr-header']
         },
         {
+            // Hidden from the Tools menu for now; the page still opens by URL.
             pageKey: 'google-review-campaign',
             path: '/google-review/campaign',
             title: 'Review Campaign',
@@ -274,10 +269,6 @@
             stack: 'google-review-campaign',
             showBack: true,
             parentPage: 'agent-home',
-            toolGroup: 'Management',
-            toolLabel: 'Review Campaign',
-            toolDescription: 'WhatsApp review requests',
-            icon: 'star',
             visibleIf: ({ roles }) => roles.includes('hr') || roles.includes('kc'),
             mobileHideSelectors: ['body > header.gr-header']
         },
