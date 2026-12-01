@@ -206,6 +206,15 @@
         return `<div class="ih-deal none"><span>No quotation yet</span>${possible ? `<span class="ih-tag warn">${possible} possible match${possible > 1 ? 'es' : ''}</span>` : ''}</div>`;
     }
 
+    /** The Introducer, shown as a highlighted badge on its own line. */
+    function introducerBadge(lead) {
+        return `<div class="ih-intro-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+            <span class="ih-intro-badge__label">Introducer</span>
+            <span class="ih-intro-badge__name">${esc(leadIntroducerName(lead))}</span>
+        </div>`;
+    }
+
     function leadCardHtml(lead) {
         const location = [lead.city, lead.state].filter(Boolean).join(', ');
         const quoteBtn = lead.deal
@@ -222,8 +231,8 @@
                     ${contactButtons(lead.phone)}
                 </div>
             </div>
+            ${introducerBadge(lead)}
             <div class="ih-meta">
-                <span>Introducer <b>${esc(leadIntroducerName(lead))}</b></span>
                 ${lead.relationship ? `<span>${esc(lead.relationship)}</span>` : ''}
                 ${lead.projectType ? `<span>${esc(lead.projectType)}</span>` : ''}
                 ${location ? `<span>${esc(location)}</span>` : ''}
@@ -308,10 +317,11 @@
                 <div class="ih-card-top">
                     <div style="min-width:0">
                         <h3 class="ih-card-title">${esc(l.deal.invoiceNumber || l.deal.invoiceBubbleId)}</h3>
-                        <p class="ih-card-sub">${esc(l.name || 'Unnamed lead')} · Introducer ${esc(leadIntroducerName(l))}</p>
+                        <p class="ih-card-sub">Lead: ${esc(l.name || 'Unnamed lead')}</p>
                     </div>
                     <strong style="white-space:nowrap">${money(l.deal.totalAmount)}</strong>
                 </div>
+                ${introducerBadge(l)}
                 <div class="ih-meta">
                     <span>Quotation status <b>${esc(l.deal.status || '–')}</b></span>
                     <span>Lead <span class="ih-pill ${statusClass(l.status)}">${esc(l.status)}</span></span>
@@ -327,7 +337,8 @@
             html += '<div class="ih-note">These quotations were matched to a Lead by phone or name only. They are not linked. To link one, edit the quotation and choose the Lead under "Assigned Introducer Lead".</div>';
             html += possible.map((l) => `<article class="ih-card">
                 <h3 class="ih-card-title">${esc(l.name || 'Unnamed lead')}</h3>
-                <p class="ih-card-sub">${esc(l.phone)} · Introducer ${esc(leadIntroducerName(l))}</p>
+                <p class="ih-card-sub">${esc(l.phone)}</p>
+                ${introducerBadge(l)}
                 <div class="ih-meta">${l.possibleInvoices.map((p) => `<a class="ih-tag muted" href="/invoice-office?id=${encodeURIComponent(p.invoiceBubbleId)}">${esc(p.invoiceNumber || p.invoiceBubbleId)} · by ${esc(p.matchType || 'match')}</a>`).join('')}</div>
             </article>`).join('');
         }
